@@ -69,7 +69,7 @@ document.getElementById('plano-aluno').textContent = dados.plano || '—';
 document.getElementById('proxima-avaliacao').textContent = dados.proximaAvaliacao || '—';
 document.getElementById('mensagem-treinador').textContent = dados.mensagemTreinador ? `"${dados.mensagemTreinador}"` : '';
 
-const semanaAtual = (dados.mesociclo || []).find(s => s.atual) || {};
+const semanaAtual = mesocicloComProgresso(dados).find(s => s.atual) || {};
 const treinos = semanaAtual.treinos || [];
 const concluidos = treinos.filter(t => t.status === 'concluido').length;
 document.getElementById('treinos-progresso').textContent = `${concluidos} / ${treinos.length}`;

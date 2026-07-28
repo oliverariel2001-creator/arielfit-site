@@ -1,6 +1,6 @@
 const ALUNOS_DEMO = {
-  'camila.r': {
-    nome: 'Camila Rodrigues',
+  'ariel.o': {
+    nome: 'Ariel Oliveira',
     senha: 'treino123',
     plano: 'Híbrido',
     proximaAvaliacao: '05/08/2026',
@@ -157,4 +157,30 @@ function sair() {
 
 function alunoAtual() {
   return JSON.parse(sessionStorage.getItem('aluno_logado') || '{}');
+}
+
+function chaveProgresso(usuario) {
+  return `progresso_${usuario}`;
+}
+
+function getProgresso(usuario) {
+  return JSON.parse(localStorage.getItem(chaveProgresso(usuario)) || '{}');
+}
+
+function salvarProgresso(usuario, semanaIndex, diaIndex, dados) {
+  const progresso = getProgresso(usuario);
+  const chave = `${semanaIndex}-${diaIndex}`;
+  progresso[chave] = { ...progresso[chave], ...dados };
+  localStorage.setItem(chaveProgresso(usuario), JSON.stringify(progresso));
+}
+
+function mesocicloComProgresso(dados) {
+  const progresso = getProgresso(dados.usuario);
+  return (dados.mesociclo || []).map((semana, semanaIndex) => ({
+    ...semana,
+    treinos: semana.treinos.map((treino, diaIndex) => {
+      const salvo = progresso[`${semanaIndex}-${diaIndex}`];
+      return salvo ? { ...treino, status: salvo.concluido ? 'concluido' : 'pendente', comentario: salvo.comentario || '' } : treino;
+    }),
+  }));
 }

@@ -11,12 +11,14 @@ const menuToggle = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
 if (menuToggle && navLinks) {
   menuToggle.addEventListener('click', () => {
-    navLinks.classList.toggle('mobile-open');
-    menuToggle.textContent = navLinks.classList.contains('mobile-open') ? '✕' : '☰';
+    const isOpen = navLinks.classList.toggle('mobile-open');
+    menuToggle.textContent = isOpen ? '✕' : '☰';
+    document.body.style.overflow = isOpen ? 'hidden' : '';
   });
   navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
     navLinks.classList.remove('mobile-open');
     menuToggle.textContent = '☰';
+    document.body.style.overflow = '';
   }));
 }
 

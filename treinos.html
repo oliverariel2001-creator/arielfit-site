@@ -31,7 +31,10 @@
   </div>
 
   <div class="painel-section">
-    <h2 id="titulo-semana-atual">Semana atual</h2>
+    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+      <h2 id="titulo-semana-atual" style="margin-bottom:0">Semana atual</h2>
+      <span id="treinos-progresso-resumo" style="color:var(--muted); font-size:0.85rem; font-weight:600;"></span>
+    </div>
     <div id="treinos-semana-atual"></div>
   </div>
 
@@ -48,7 +51,9 @@ exigirLogin();
 const dados = alunoAtual();
 document.getElementById('nome-aluno-topo').textContent = dados.nome || '';
 
-const mesociclo = dados.mesociclo || [];
+function carregarMesociclo() {
+  return mesocicloComProgresso(dados);
+}
 
 function renderTreinos(container, treinos) {
   container.innerHTML = '';
@@ -66,21 +71,84 @@ function renderTreinos(container, treinos) {
   });
 }
 
-const semanaAtual = mesociclo.find(s => s.atual);
-if (semanaAtual) {
+function renderSemanaAtual() {
+  const mesociclo = carregarMesociclo();
+  const semanaIndex = mesociclo.findIndex(s => s.atual);
+  const semanaAtual = mesociclo[semanaIndex];
+  if (!semanaAtual) return;
+
   document.getElementById('titulo-semana-atual').textContent = semanaAtual.semana;
-  renderTreinos(document.getElementById('treinos-semana-atual'), semanaAtual.treinos);
+  const container = document.getElementById('treinos-semana-atual');
+  container.innerHTML = '';
+
+  semanaAtual.treinos.forEach((t, diaIndex) => {
+    const concluido = t.status !== 'pendente';
+    const item = document.createElement('div');
+    item.className = 'treino-item interativo';
+    item.innerHTML = `
+      <div class="treino-item-top">
+        <div><div class="dia"></div><div class="exercicios"></div></div>
+        <button type="button" class="treino-toggle ${concluido ? '' : 'pendente'}"></button>
+      </div>
+      <button type="button" class="treino-comentario-toggle"></button>
+      <div class="treino-comentario-box">
+        <textarea placeholder="Como foi esse treino? O que pode mudar?"></textarea>
+        <button type="button" class="btn-salvar-comentario">Salvar comentário</button>
+      </div>
+      <div class="treino-comentario-nota" hidden></div>
+    `;
+    item.querySelector('.dia').textContent = t.dia;
+    item.querySelector('.exercicios').textContent = t.exercicios;
+
+    const toggleBtn = item.querySelector('.treino-toggle');
+    toggleBtn.textContent = concluido ? 'Concluído' : 'Pendente';
+    toggleBtn.addEventListener('click', () => {
+      salvarProgresso(dados.usuario, semanaIndex, diaIndex, { concluido: !concluido });
+      renderSemanaAtual();
+    });
+
+    const textarea = item.querySelector('textarea');
+    const nota = item.querySelector('.treino-comentario-nota');
+    const comentarioToggle = item.querySelector('.treino-comentario-toggle');
+    const comentarioBox = item.querySelector('.treino-comentario-box');
+
+    if (t.comentario) {
+      nota.textContent = `"${t.comentario}"`;
+      nota.hidden = false;
+      textarea.value = t.comentario;
+      comentarioToggle.textContent = '💬 Editar comentário';
+    } else {
+      comentarioToggle.textContent = '💬 Deixar comentário';
+    }
+
+    comentarioToggle.addEventListener('click', () => {
+      comentarioBox.classList.toggle('aberto');
+    });
+
+    item.querySelector('.btn-salvar-comentario').addEventListener('click', () => {
+      salvarProgresso(dados.usuario, semanaIndex, diaIndex, { comentario: textarea.value.trim() });
+      renderSemanaAtual();
+    });
+
+    container.appendChild(item);
+  });
+
+  document.getElementById('treinos-progresso-resumo').textContent =
+    `${semanaAtual.treinos.filter(t => t.status !== 'pendente').length} / ${semanaAtual.treinos.length} concluídos`;
 }
 
+renderSemanaAtual();
+
+const mesocicloBase = carregarMesociclo();
 const pillsWrap = document.getElementById('semana-pills');
 const listaSelecionada = document.getElementById('treinos-semana-selecionada');
 
 function selecionarSemana(index) {
   pillsWrap.querySelectorAll('.semana-pill').forEach((p, i) => p.classList.toggle('active', i === index));
-  renderTreinos(listaSelecionada, mesociclo[index].treinos);
+  renderTreinos(listaSelecionada, carregarMesociclo()[index].treinos);
 }
 
-mesociclo.forEach((s, i) => {
+mesocicloBase.forEach((s, i) => {
   const pill = document.createElement('button');
   pill.className = 'semana-pill';
   pill.type = 'button';
@@ -89,7 +157,7 @@ mesociclo.forEach((s, i) => {
   pillsWrap.appendChild(pill);
 });
 
-const indexAtual = mesociclo.findIndex(s => s.atual);
+const indexAtual = mesocicloBase.findIndex(s => s.atual);
 selecionarSemana(indexAtual >= 0 ? indexAtual : 0);
 </script>
 </body>
