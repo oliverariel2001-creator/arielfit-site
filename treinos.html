@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treinos — Ariel Fit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="mark">AF</span>ARIEL<span style="color:var(--accent)">FIT</span></div>
+  <nav class="painel-nav">
+    <a href="painel.html">Visão geral</a>
+    <a href="treinos.html" class="active">Treinos</a>
+    <a href="metas.html">Metas</a>
+    <a href="nutricao.html">Nutrição</a>
+  </nav>
+  <div class="topbar-right">
+    <span id="nome-aluno-topo"></span>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </div>
+</div>
+
+<div class="painel-wrap">
+  <div class="boas-vindas">
+    <h1>Seus treinos</h1>
+    <p>Semana atual e planejamento completo do mês.</p>
+  </div>
+
+  <div class="painel-section">
+    <h2 id="titulo-semana-atual">Semana atual</h2>
+    <div id="treinos-semana-atual"></div>
+  </div>
+
+  <div class="painel-section">
+    <h2>Plano do mês</h2>
+    <div class="semana-pills" id="semana-pills"></div>
+    <div id="treinos-semana-selecionada"></div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+exigirLogin();
+const dados = alunoAtual();
+document.getElementById('nome-aluno-topo').textContent = dados.nome || '';
+
+const mesociclo = dados.mesociclo || [];
+
+function renderTreinos(container, treinos) {
+  container.innerHTML = '';
+  treinos.forEach(t => {
+    const item = document.createElement('div');
+    item.className = 'treino-item';
+    item.innerHTML = `
+      <div><div class="dia"></div><div class="exercicios"></div></div>
+      <span class="badge ${t.status === 'pendente' ? 'pendente' : ''}"></span>
+    `;
+    item.querySelector('.dia').textContent = t.dia;
+    item.querySelector('.exercicios').textContent = t.exercicios;
+    item.querySelector('.badge').textContent = t.status === 'pendente' ? 'Pendente' : 'Concluído';
+    container.appendChild(item);
+  });
+}
+
+const semanaAtual = mesociclo.find(s => s.atual);
+if (semanaAtual) {
+  document.getElementById('titulo-semana-atual').textContent = semanaAtual.semana;
+  renderTreinos(document.getElementById('treinos-semana-atual'), semanaAtual.treinos);
+}
+
+const pillsWrap = document.getElementById('semana-pills');
+const listaSelecionada = document.getElementById('treinos-semana-selecionada');
+
+function selecionarSemana(index) {
+  pillsWrap.querySelectorAll('.semana-pill').forEach((p, i) => p.classList.toggle('active', i === index));
+  renderTreinos(listaSelecionada, mesociclo[index].treinos);
+}
+
+mesociclo.forEach((s, i) => {
+  const pill = document.createElement('button');
+  pill.className = 'semana-pill';
+  pill.type = 'button';
+  pill.textContent = `Semana ${i + 1}`;
+  pill.addEventListener('click', () => selecionarSemana(i));
+  pillsWrap.appendChild(pill);
+});
+
+const indexAtual = mesociclo.findIndex(s => s.atual);
+selecionarSemana(indexAtual >= 0 ? indexAtual : 0);
+</script>
+</body>
+</html>

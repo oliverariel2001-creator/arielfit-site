@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Aluno — Ariel Fit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="mark">AF</span>ARIEL<span style="color:var(--accent)">FIT</span></div>
+  <nav class="painel-nav">
+    <a href="painel.html" class="active">Visão geral</a>
+    <a href="treinos.html">Treinos</a>
+    <a href="metas.html">Metas</a>
+    <a href="nutricao.html">Nutrição</a>
+  </nav>
+  <div class="topbar-right">
+    <span id="nome-aluno-topo"></span>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </div>
+</div>
+
+<div class="painel-wrap">
+  <div class="boas-vindas">
+    <h1>Olá, <span id="nome-aluno">aluno</span> 👋</h1>
+    <p>Aqui está o resumo do seu treino desta semana.</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="info-card">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+      <h3>Plano atual</h3>
+      <p id="plano-aluno">—</p>
+    </div>
+    <div class="info-card">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <h3>Treinos na semana</h3>
+      <p id="treinos-progresso">—</p>
+    </div>
+    <div class="info-card">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+      <h3>Próxima avaliação</h3>
+      <p id="proxima-avaliacao">—</p>
+    </div>
+  </div>
+
+  <div class="painel-section">
+    <h2>Treino da semana</h2>
+    <div id="treinos-lista"></div>
+  </div>
+
+  <div class="painel-section">
+    <h2>Mensagem do treinador</h2>
+    <p style="color:var(--muted)" id="mensagem-treinador"></p>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+exigirLogin();
+const dados = alunoAtual();
+document.getElementById('nome-aluno').textContent = dados.nome ? dados.nome.split(' ')[0] : 'aluno';
+document.getElementById('nome-aluno-topo').textContent = dados.nome || '';
+document.getElementById('plano-aluno').textContent = dados.plano || '—';
+document.getElementById('proxima-avaliacao').textContent = dados.proximaAvaliacao || '—';
+document.getElementById('mensagem-treinador').textContent = dados.mensagemTreinador ? `"${dados.mensagemTreinador}"` : '';
+
+const semanaAtual = (dados.mesociclo || []).find(s => s.atual) || {};
+const treinos = semanaAtual.treinos || [];
+const concluidos = treinos.filter(t => t.status === 'concluido').length;
+document.getElementById('treinos-progresso').textContent = `${concluidos} / ${treinos.length}`;
+
+const lista = document.getElementById('treinos-lista');
+treinos.forEach(t => {
+  const item = document.createElement('div');
+  item.className = 'treino-item';
+  item.innerHTML = `
+    <div><div class="dia"></div><div class="exercicios"></div></div>
+    <span class="badge ${t.status === 'pendente' ? 'pendente' : ''}"></span>
+  `;
+  item.querySelector('.dia').textContent = t.dia;
+  item.querySelector('.exercicios').textContent = t.exercicios;
+  item.querySelector('.badge').textContent = t.status === 'pendente' ? 'Pendente' : 'Concluído';
+  lista.appendChild(item);
+});
+</script>
+</body>
+</html>

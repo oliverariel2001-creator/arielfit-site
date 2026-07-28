@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metas — Ariel Fit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="mark">AF</span>ARIEL<span style="color:var(--accent)">FIT</span></div>
+  <nav class="painel-nav">
+    <a href="painel.html">Visão geral</a>
+    <a href="treinos.html">Treinos</a>
+    <a href="metas.html" class="active">Metas</a>
+    <a href="nutricao.html">Nutrição</a>
+  </nav>
+  <div class="topbar-right">
+    <span id="nome-aluno-topo"></span>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </div>
+</div>
+
+<div class="painel-wrap">
+  <div class="boas-vindas">
+    <h1>Suas metas</h1>
+    <p>Acompanhe sua evolução física e de treino.</p>
+  </div>
+
+  <div class="painel-section">
+    <h2>Metas físicas</h2>
+    <div class="meta-grid" id="metas-fisicas"></div>
+  </div>
+
+  <div class="painel-section">
+    <h2>Metas de treino</h2>
+    <div class="meta-grid" id="metas-treino"></div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+exigirLogin();
+const dados = alunoAtual();
+document.getElementById('nome-aluno-topo').textContent = dados.nome || '';
+
+function progresso(atual, objetivo) {
+  if (objetivo === atual) return 100;
+  const p = objetivo > atual ? (atual / objetivo) * 100 : (objetivo / atual) * 100;
+  return Math.max(0, Math.min(100, Math.round(p)));
+}
+
+function renderMetas(container, metas) {
+  container.innerHTML = '';
+  metas.forEach(m => {
+    const p = progresso(m.atual, m.objetivo);
+    const card = document.createElement('div');
+    card.className = 'meta-card';
+    card.innerHTML = `
+      <h3></h3>
+      <div class="meta-valores">
+        <span class="meta-atual"></span>
+        <span class="meta-objetivo"></span>
+      </div>
+      <div class="meta-progress"><div class="meta-progress-fill"></div></div>
+    `;
+    card.querySelector('h3').textContent = m.titulo;
+    card.querySelector('.meta-atual').textContent = `${m.atual} ${m.unidade}`;
+    card.querySelector('.meta-objetivo').textContent = `Meta: ${m.objetivo} ${m.unidade}`;
+    card.querySelector('.meta-progress-fill').style.width = `${p}%`;
+    container.appendChild(card);
+  });
+}
+
+const metas = dados.metas || { fisicas: [], treino: [] };
+renderMetas(document.getElementById('metas-fisicas'), metas.fisicas || []);
+renderMetas(document.getElementById('metas-treino'), metas.treino || []);
+</script>
+</body>
+</html>

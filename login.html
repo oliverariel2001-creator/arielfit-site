@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do Aluno — Ariel Fit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+body {
+  display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; position:relative; overflow:hidden;
+}
+body::before {
+  content:''; position:absolute; top:-15%; right:-10%; width:520px; height:520px; border-radius:50%;
+  background:radial-gradient(circle, rgba(255,91,31,0.14), transparent 70%); pointer-events:none;
+}
+.login-box {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:20px;
+  padding:44px; width:100%; max-width:420px; position:relative; z-index:1;
+  box-shadow:0 24px 60px rgba(0,0,0,0.4);
+}
+.login-box .logo { justify-content:center; margin-bottom:6px; font-size:1.3rem; }
+.login-sub { text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:30px; }
+.input-group { margin-bottom:18px; }
+.input-group label { display:block; font-size:0.85rem; color:var(--muted); margin-bottom:7px; font-weight:500; }
+.input-group input {
+  width:100%; padding:13px 15px; background:#0a0a0d; border:1px solid var(--border);
+  border-radius:9px; color:#fff; font-size:0.98rem; transition:.2s;
+}
+.input-group input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,91,31,0.15); }
+.btn-entrar {
+  width:100%; padding:15px; background:var(--gradient); border:none; border-radius:9px;
+  color:#0a0a0d; font-weight:700; font-size:1rem; cursor:pointer; margin-top:8px; transition:.2s;
+  box-shadow:0 6px 20px rgba(255,91,31,0.28);
+}
+.btn-entrar:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(255,91,31,0.4); }
+.erro-login {
+  background:rgba(255,91,31,0.1); border:1px solid var(--accent); color:#ffb08a;
+  padding:11px; border-radius:9px; font-size:0.85rem; margin-bottom:18px; text-align:center; display:none;
+}
+.demo-hint { margin-top:24px; padding-top:20px; border-top:1px solid var(--border); font-size:0.78rem; color:var(--muted); text-align:center; }
+.voltar-link { display:block; text-align:center; margin-top:22px; font-size:0.85rem; color:var(--muted); transition:.2s; }
+.voltar-link:hover { color:var(--accent-2); }
+</style>
+</head>
+<body>
+
+<div class="login-box">
+  <div class="logo"><span class="mark">AF</span>ARIEL<span style="color:var(--accent)">FIT</span></div>
+  <div class="login-sub">Área do Aluno</div>
+
+  <div class="erro-login" id="erro-login">⛔ Usuário ou senha incorretos.</div>
+
+  <div class="input-group">
+    <label for="usuario">Usuário</label>
+    <input type="text" id="usuario" placeholder="ex: camila.r" autocomplete="off">
+  </div>
+  <div class="input-group">
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" placeholder="********" onkeydown="if(event.key==='Enter') entrar()">
+  </div>
+
+  <button class="btn-entrar" onclick="entrar()">Entrar →</button>
+
+  <div class="demo-hint">Acesso de teste: usuário <strong>camila.r</strong> · senha <strong>treino123</strong></div>
+  <a href="index.html" class="voltar-link">← Voltar ao site</a>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+const erroLogin = document.getElementById('erro-login');
+
+function mostrarErro(mensagem) {
+  erroLogin.textContent = `⛔ ${mensagem}`;
+  erroLogin.style.display = 'block';
+}
+
+function entrar() {
+  const usuario = document.getElementById('usuario').value.trim();
+  const senha = document.getElementById('senha').value;
+
+  if (!usuario || !senha) {
+    mostrarErro('Preencha usuário e senha.');
+    return;
+  }
+
+  const aluno = verificarLogin(usuario, senha);
+  if (aluno) {
+    const { senha: _senha, ...alunoSemSenha } = aluno;
+    sessionStorage.setItem('aluno_logado', JSON.stringify({ usuario, ...alunoSemSenha }));
+    window.location.href = 'painel.html';
+  } else {
+    mostrarErro('Usuário ou senha incorretos.');
+  }
+}
+
+['usuario', 'senha'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    erroLogin.style.display = 'none';
+  });
+});
+</script>
+</body>
+</html>

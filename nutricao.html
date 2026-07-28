@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutrição — Ariel Fit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="mark">AF</span>ARIEL<span style="color:var(--accent)">FIT</span></div>
+  <nav class="painel-nav">
+    <a href="painel.html">Visão geral</a>
+    <a href="treinos.html">Treinos</a>
+    <a href="metas.html">Metas</a>
+    <a href="nutricao.html" class="active">Nutrição</a>
+  </nav>
+  <div class="topbar-right">
+    <span id="nome-aluno-topo"></span>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </div>
+</div>
+
+<div class="painel-wrap">
+  <div class="boas-vindas">
+    <h1>Sua nutrição</h1>
+    <p>Plano alimentar acompanhado por <span id="nome-nutricionista">—</span>.</p>
+  </div>
+
+  <div class="painel-section">
+    <h2>Mensagem da nutricionista</h2>
+    <p style="color:var(--muted)" id="mensagem-nutricionista"></p>
+  </div>
+
+  <div class="painel-section">
+    <h2>Macros diários</h2>
+    <div class="macros-grid" id="macros-grid"></div>
+  </div>
+
+  <div class="painel-section">
+    <h2>Refeições</h2>
+    <div class="refeicoes-list" id="refeicoes-lista"></div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+exigirLogin();
+const dados = alunoAtual();
+document.getElementById('nome-aluno-topo').textContent = dados.nome || '';
+
+const nutricao = dados.nutricao || {};
+document.getElementById('nome-nutricionista').textContent = nutricao.nutricionista || 'seu nutricionista';
+document.getElementById('mensagem-nutricionista').textContent = nutricao.mensagem ? `"${nutricao.mensagem}"` : '';
+
+const macros = nutricao.macros || {};
+const macrosGrid = document.getElementById('macros-grid');
+const macrosInfo = [
+  { label: 'Calorias', valor: macros.calorias, unidade: 'kcal' },
+  { label: 'Proteína', valor: macros.proteina, unidade: 'g' },
+  { label: 'Carboidrato', valor: macros.carboidrato, unidade: 'g' },
+  { label: 'Gordura', valor: macros.gordura, unidade: 'g' },
+];
+macrosInfo.forEach(m => {
+  const card = document.createElement('div');
+  card.className = 'info-card';
+  card.innerHTML = `<h3></h3><p></p>`;
+  card.querySelector('h3').textContent = m.label;
+  card.querySelector('p').textContent = m.valor != null ? `${m.valor} ${m.unidade}` : '—';
+  macrosGrid.appendChild(card);
+});
+
+const refeicoes = nutricao.refeicoes || [];
+const lista = document.getElementById('refeicoes-lista');
+refeicoes.forEach(r => {
+  const item = document.createElement('div');
+  item.className = 'refeicao-item';
+  item.innerHTML = `
+    <button type="button" class="refeicao-q">
+      <span></span>
+      <span class="refeicao-horario"></span>
+    </button>
+    <div class="refeicao-a"><ul></ul></div>
+  `;
+  item.querySelector('.refeicao-q span').textContent = r.nome;
+  item.querySelector('.refeicao-horario').textContent = r.horario;
+  const ul = item.querySelector('ul');
+  (r.itens || []).forEach(texto => {
+    const li = document.createElement('li');
+    li.textContent = texto;
+    ul.appendChild(li);
+  });
+  item.querySelector('.refeicao-q').addEventListener('click', () => {
+    item.classList.toggle('open');
+  });
+  lista.appendChild(item);
+});
+</script>
+</body>
+</html>
